@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""fig08_map_sahel_sahara.py -- Figure 8 du manuscrit : Sahel (ligne 1) et transition saharienne (ligne 2), mêmes cartes de corrélation que la Fig. 7.
+Usage : python3 fig08_map_sahel_sahara.py --out resultats --indir resultats/causal [--noaa OLR_NOAA_WestAfrica_JJAS_1985-2014.nc]"""
+import argparse
+from maps_common import *
+from corr_panels import prepare, row, n_panels, write_stats
+
+ap = argparse.ArgumentParser(); ap.add_argument("--out", default="resultats"); ap.add_argument("--indir", default="resultats/causal")
+ap.add_argument("--noaa", default="OLR_NOAA_WestAfrica_JJAS_1985-2014.nc"); a = ap.parse_args()
+plt = setup_mpl(); lon, lat, idx, A = prepare(a.out, a.indir, a.noaa)
+nc = n_panels(A)
+fig, axs, tr, geo = new_axes(plt, 4, 3, (12.5, 14.5), constrained_layout=True)     # 4 lignes x 3 colonnes
+tags1, tags2 = ("abcde", "fghij") if nc == 5 else ("abcd", "efgh")
+flat = axs.ravel()                      # 3 colonnes : lignes 1-3 = 3 panneaux, ligne 4 = 1 panneau (10 panneaux au total)
+for ax in flat[2 * nc:]: ax.set_visible(False)
+lf = [(k % 3 == 0) for k in range(2 * nc)]      # étiquettes de latitude sur la 1re colonne seulement
+row(flat[:nc], tr, geo, "SAHEL", tags1, lon, lat, idx, A, lefts=lf[:nc], prefix="Sahel | ")
+m = row(flat[nc:2 * nc], tr, geo, "SAHARA", tags2, lon, lat, idx, A, lefts=lf[nc:2 * nc], prefix="Saharan | ")
+fig.colorbar(m, ax=axs.ravel().tolist(), orientation="horizontal", pad=0.02, shrink=0.4, extend="both").set_label("Correlation of daily anomalies")
+save_fig(plt, fig, a.out, "Fig08_map_sahel_sahara")
+write_stats(a.out)
